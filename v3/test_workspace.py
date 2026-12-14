@@ -42,6 +42,28 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             contract(self.root)
 
+    def test_handover_criteria_reach_reviewer_but_verdict_does_not(self):
+        install(self.root, "受託案件の予約締切変更")
+        goal = self.root / "GOAL.md"
+        goal.write_text(goal.read_text(encoding="utf-8").replace("[未定]", "予約締切"), encoding="utf-8")
+        original = contract(self.root)
+        # Independent review only receives the contract and explicitly shared files.
+        self.assertIn("発注者", original["constraints"])
+        self.assertIn("保守担当", original["constraints"])
+        self.assertIn("未確認", original["constraints"])
+        record = self.root / "EVALUATION.md"
+        with record.open("a", encoding="utf-8") as log:
+            log.write("\nREQ-12 / TC-08 の結果は旧版のため要修正\n")
+        self.assertEqual(original, contract(self.root))
+        constraints = self.root / "CONSTRAINTS.md"
+        with constraints.open("a", encoding="utf-8") as rules:
+            rules.write("\n納品範囲は基本設計まで。試験結果は次工程で確認する。\n")
+        updated = contract(self.root)
+        self.assertIn("基本設計まで", updated["constraints"])
+        self.assertNotEqual(original["revision"], updated["revision"])
+        self.assertEqual(install(self.root), [])
+        self.assertIn("TC-08", record.read_text(encoding="utf-8"))
+
     def test_conflict_before_any_writes(self):
         self.root.mkdir()
         path = self.root / "GEMINI.md"
