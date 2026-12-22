@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="moto-title moto-desc" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Yu Gothic','Meiryo','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-size="12">
+<title id="moto-title">図1　Moto Loop の概念図</title>
+<desc id="moto-desc">後輪（プロセスのPDCA）と前輪（オーケストレーションのPDCA）がフレーム（固定域）でつながる。乗り手である人間は、後輪から事後報告を受け、前輪には事前承認を与える。後輪から前輪へ改善記録と直せなかった問題が渡り、前輪から後輪へ構成、完了条件、編集範囲が渡る。</desc>
+<defs><marker id="moto-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6e7781"/></marker></defs>
+<rect width="760" height="392" fill="#ffffff"/>
+<text x="24" y="34" font-size="15" font-weight="600" fill="#1f2328">後輪が進め、前輪が舵を取り、人が承認する</text>
+<g><rect x="300" y="64" width="160" height="60" rx="8" fill="#0969da" fill-opacity="0.12" stroke="#0969da" stroke-width="2"/>
+<text x="380" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">乗り手：人間</text>
+<text x="380" y="110" text-anchor="middle" font-size="11.5" fill="#57606a">承認とブレーキを握る</text>
+</g>
+<g fill="none" stroke="#6e7781" stroke-width="1.25"><path d="M190 140V94H300" marker-end="url(#moto-arrow)"/><path d="M460 94H570V140" marker-end="url(#moto-arrow)"/></g>
+<text x="245" y="86" text-anchor="middle" font-size="11.5" fill="#57606a">事後報告</text>
+<text x="515" y="86" text-anchor="middle" font-size="11.5" fill="#57606a">事前承認</text>
+<g>
+<g fill="none" stroke="#6e7781" stroke-width="1.5"><path d="M126.9 159.9A110 110 0 0 1 253.1 159.9" marker-end="url(#moto-arrow)"/><path d="M280.1 186.9A110 110 0 0 1 280.1 313.1" marker-end="url(#moto-arrow)"/><path d="M253.1 340.1A110 110 0 0 1 126.9 340.1" marker-end="url(#moto-arrow)"/><path d="M99.9 313.1A110 110 0 0 1 99.9 186.9" marker-end="url(#moto-arrow)"/></g>
+<text x="190" y="218" text-anchor="middle" font-size="11.5" fill="#57606a">後輪</text>
+<text x="190" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">プロセスのPDCA</text>
+<text x="190" y="262" text-anchor="middle" fill="#1f2328">工程のやり方を直す</text>
+<text x="190" y="282" text-anchor="middle" font-size="11.5" fill="#57606a">工程ごと、案件内</text>
+<circle cx="112.2" cy="172.2" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="267.8" cy="172.2" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="267.8" cy="327.8" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="112.2" cy="327.8" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><text x="112.2" y="176.4" text-anchor="middle" font-weight="600" fill="#1f2328">P</text><text x="267.8" y="176.4" text-anchor="middle" font-weight="600" fill="#1f2328">D</text><text x="267.8" y="332" text-anchor="middle" font-weight="600" fill="#1f2328">C</text><text x="112.2" y="332" text-anchor="middle" font-weight="600" fill="#1f2328">A</text>
+</g>
+<g>
+<g fill="none" stroke="#6e7781" stroke-width="1.5"><path d="M506.9 159.9A110 110 0 0 1 633.1 159.9" marker-end="url(#moto-arrow)"/><path d="M660.1 186.9A110 110 0 0 1 660.1 313.1" marker-end="url(#moto-arrow)"/><path d="M633.1 340.1A110 110 0 0 1 506.9 340.1" marker-end="url(#moto-arrow)"/><path d="M479.9 313.1A110 110 0 0 1 479.9 186.9" marker-end="url(#moto-arrow)"/></g>
+<text x="570" y="218" text-anchor="middle" font-size="11.5" fill="#57606a">前輪</text>
+<text x="570" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">オーケストレーションのPDCA</text>
+<text x="570" y="262" text-anchor="middle" fill="#1f2328">工程の組み方を直す</text>
+<text x="570" y="282" text-anchor="middle" font-size="11.5" fill="#57606a">四半期と、外部の変化時</text>
+<circle cx="492.2" cy="172.2" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="647.8" cy="172.2" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="647.8" cy="327.8" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><circle cx="492.2" cy="327.8" r="13" fill="#ffffff" stroke="#6e7781" stroke-width="1.25"/><text x="492.2" y="176.4" text-anchor="middle" font-weight="600" fill="#1f2328">P</text><text x="647.8" y="176.4" text-anchor="middle" font-weight="600" fill="#1f2328">D</text><text x="647.8" y="332" text-anchor="middle" font-weight="600" fill="#1f2328">C</text><text x="492.2" y="332" text-anchor="middle" font-weight="600" fill="#1f2328">A</text>
+</g>
+<g fill="none" stroke="#6e7781" stroke-width="1.25"><path d="M294 214H466" marker-end="url(#moto-arrow)"/><path d="M460 250H300" marker-end="url(#moto-arrow)"/></g>
+<text x="380" y="206" text-anchor="middle" font-size="11.5" fill="#57606a">改善記録、直せなかった問題</text>
+<text x="380" y="242" text-anchor="middle" font-size="11.5" fill="#57606a">構成、完了条件、編集範囲</text>
+<g><path d="M292 290H318M442 290H468" fill="none" stroke="#6e7781" stroke-width="1.25"/><rect x="318" y="268" width="124" height="64" rx="8" fill="#f3f4f6" stroke="#6e7781" stroke-width="1.25"/>
+<text x="380" y="290" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">フレーム</text>
+<text x="380" y="308" text-anchor="middle" font-size="11.5" fill="#1f2328">採否の規則</text>
+<text x="380" y="324" text-anchor="middle" font-size="11.5" fill="#1f2328">承認ゲート</text>
+</g>
+<text x="380" y="352" text-anchor="middle" font-size="11.5" fill="#57606a">固定域：走行中に組み替えない</text>
+</svg>
