@@ -70,6 +70,12 @@ for f in "docs/01_企画書.md" "docs/02_要件定義書.md" "docs/03_設計書.
         echo "  - removed: $f"
     fi
 done
+# docs/01_企画/ は aiDev 自身の企画資料（Moto Loop の草稿など）の置き場で、案件の成果物ではない。
+# v2 の案件は 01 番のフォルダを持たない（03文書3.3節）ので、フォルダごと削除する。
+if [ -d "docs/01_企画" ]; then
+    rm -rf "docs/01_企画"
+    echo "  - removed: docs/01_企画/"
+fi
 
 # 3. .claude-state/ を空にリセットする（v2のランタイム状態は各Skill/hookが
 #    ファイル欠損時に既定値を返す設計のため、事前生成は不要。決定ログ警告・

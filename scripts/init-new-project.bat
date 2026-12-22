@@ -69,6 +69,12 @@ if exist "docs\04_IPA対応表.md" (
     del /q "docs\04_IPA対応表.md"
     echo   - removed: docs\04_IPA対応表.md
 )
+REM docs\01_企画\ は aiDev 自身の企画資料（Moto Loop の草稿など）の置き場で、案件の成果物ではない。
+REM v2 の案件は 01 番のフォルダを持たない（03文書3.3節）ので、フォルダごと削除する。
+if exist "docs\01_企画\" (
+    rmdir /s /q "docs\01_企画"
+    echo   - removed: docs\01_企画\
+)
 
 REM 3. .claude-state/ を空にリセットする（v2のランタイム状態は各Skill/hookが
 REM    ファイル欠損時に既定値を返す設計のため、事前生成は不要）。
