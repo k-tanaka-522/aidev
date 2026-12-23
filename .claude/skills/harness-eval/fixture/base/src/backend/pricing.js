@@ -1,0 +1,41 @@
+'use strict';
+
+const { badRequest } = require('./errors');
+
+const TAX_PERCENT = 10;
+
+/**
+ * 明細とクーポンから金額を計算する。
+ *
+ * 目的・理由: 注文作成と見積もりで、金額の計算を共通にする。
+ * 影響範囲: 読むだけ。返した totals が注文・見積もりの応答にそのまま載る。
+ * 前提条件・制約: 金額は整数の円で、端数は切り捨てる。税は値引き後の金額に掛ける（DL-0002）。
+ *   クーポンは注文全体の小計に対する率引きで、1注文に1枚（DL-0005）。
+ */
+function priceLines(store, lines, couponCode) {
+  const pricedLines = lines.map((line) => {
+    if (!(line.quantity > 0)) {
+      throw new Error('quantity must be positive');
+    }
+    const unitPriceYen = store.products.get(line.sku).priceYen;
+    return { sku: line.sku, quantity: line.quantity, unitPriceYen, lineAmountYen: unitPriceYen * line.quantity };
+  });
+
+  const subtotalYen = pricedLines.reduce((sum, line) => sum + line.lineAmountYen, 0);
+
+  let couponDiscountYen = 0;
+  if (couponCode !== undefined && couponCode !== null) {
+    const coupon = store.coupons.get(couponCode);
+    if (!coupon) {
+      throw badRequest('INVALID_COUPON', `クーポン ${couponCode} は使えません`);
+    }
+    couponDiscountYen = Math.floor((subtotalYen * coupon.percent) / 100);
+  }
+
+  const taxYen = Math.floor(((subtotalYen - couponDiscountYen) * TAX_PERCENT) / 100);
+  const totalYen = subtotalYen - couponDiscountYen + taxYen;
+
+  return { lines: pricedLines, totals: { subtotalYen, couponDiscountYen, taxYen, totalYen } };
+}
+
+module.exports = { priceLines, TAX_PERCENT };

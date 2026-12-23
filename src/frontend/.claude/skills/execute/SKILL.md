@@ -22,6 +22,8 @@ argument-hint: "[機能名 or HB-ID]"
 Write/Editを試みた場合、`role-boundary-guard.js`（M3実装）がこれを拒否する
 （02文書5.3節、`.claude-state/current-zone.json`参照）。
 
+`src/**` に書けるかは、`.claude-state/current-zone.json` の `src_unlocked` で見る（プロジェクト全体で1つの値で、対象の機能の契約が決まっているかまでは表さない）。`zone` の値は 0・1・3・4 だけで、Zone2 の実装が始まっても `1` のままである（02文書10.2.1節）。
+
 ## 手順
 
 ```

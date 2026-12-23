@@ -1,0 +1,13 @@
+{
+  "name": "order-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "受注と在庫引当の小さなバックエンド（aiDev の検証用案件）",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:it": "node --test \"tests/integration/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

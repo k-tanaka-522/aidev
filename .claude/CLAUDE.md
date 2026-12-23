@@ -1,7 +1,7 @@
 # aiDev v2 — PM（オーケストレーション層）
 
 > 版数: M6雛形（作成対象: docs/v2/02_実行基盤アーキテクチャ.md 14.1節「軽量化CLAUDE.md」）
-> 実配置は行っていない。切替は `scripts/cutover-v2.sh` を参照。
+> カットオーバー済み（`scripts/cutover-v2.sh`）。
 > 本ファイルは v1 `CLAUDE.md`（338行）の置き換えである。目標行数（4.1節「150〜180行目安」）を意識し、
 > 「読ませて言い聞かせる」記述（役割の言葉での自己抑制、権限表の書き下し等）は意図的に削った。
 > それらは `settings.json` の permissions と hooks（`role-boundary-guard.js` 等）が機械的に強制するため、

@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: order-desk API（契約モック）
+  version: 0.3.0
+  description: |
+    受注・在庫引当・出荷の API。実装（src/backend）はこの契約と一致させる。
+    エラー応答の形と状態コードの決まりは DL-0003。
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      x-api-id: API-001
+      summary: 注文を作る（受注と同時に在庫を引き当てる）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+      responses:
+        '201':
+          description: 作成した注文
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400':
+          description: 入力の誤り（INVALID_LINES / INVALID_QUANTITY / INVALID_COUPON）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: 商品が無い（PRODUCT_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      x-api-id: API-002
+      summary: 注文を1件返す
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 注文
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404':
+          description: 注文が無い（ORDER_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /orders/{orderId}/ship:
+    post:
+      operationId: shipOrder
+      x-api-id: API-003
+      summary: 注文を出荷する
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 出荷済みになった注文
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404':
+          description: 注文が無い（ORDER_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: 出荷できない状態（ORDER_ALREADY_SHIPPED / ORDER_ALREADY_CANCELLED / ORDER_NOT_FULLY_ALLOCATED）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /orders/{orderId}/cancel:
+    post:
+      operationId: cancelOrder
+      x-api-id: API-004
+      summary: 注文を取り消す（DL-0004）
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 取り消し済みになった注文（status は cancelled、cancelledAt に取り消した時刻）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404':
+          description: 注文が無い（ORDER_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: 取り消せない状態（ORDER_ALREADY_SHIPPED / ORDER_ALREADY_CANCELLED）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /quotes:
+    post:
+      operationId: quoteOrder
+      x-api-id: API-005
+      summary: 金額の見積もりを返す（在庫は引き当てない）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuoteRequest' }
+      responses:
+        '200':
+          description: 見積もり
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '400':
+          description: 入力の誤り（INVALID_LINES / INVALID_QUANTITY / INVALID_COUPON）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: 商品が無い（PRODUCT_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /stock/{sku}:
+    get:
+      operationId: getStock
+      x-api-id: API-006
+      summary: 商品の、倉庫ごとの在庫を返す
+      parameters:
+        - { name: sku, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 在庫
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockView' }
+        '404':
+          description: 商品が無い（PRODUCT_NOT_FOUND）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    LineRequest:
+      type: object
+      required: [sku, quantity]
+      properties:
+        sku: { type: string }
+        quantity: { type: integer, minimum: 1, maximum: 999, description: 範囲の外・整数でない・指定なしは 400 INVALID_QUANTITY }
+    CreateOrderRequest:
+      type: object
+      required: [customerId, lines]
+      properties:
+        customerId: { type: string }
+        lines:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/LineRequest' }
+        couponCode: { type: string, nullable: true }
+    QuoteRequest:
+      type: object
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/LineRequest' }
+        couponCode: { type: string, nullable: true }
+    Allocation:
+      type: object
+      required: [warehouseId, quantity]
+      properties:
+        warehouseId: { type: string }
+        quantity: { type: integer, minimum: 1 }
+    OrderLine:
+      type: object
+      required: [sku, quantity, unitPriceYen, allocations, backorderQuantity]
+      properties:
+        sku: { type: string }
+        quantity: { type: integer }
+        unitPriceYen: { type: integer }
+        allocations:
+          type: array
+          items: { $ref: '#/components/schemas/Allocation' }
+        backorderQuantity: { type: integer, minimum: 0 }
+    Totals:
+      type: object
+      required: [subtotalYen, couponDiscountYen, taxYen, totalYen]
+      properties:
+        subtotalYen: { type: integer, description: 値引き前の、単価×数量の合計 }
+        couponDiscountYen: { type: integer, description: クーポンによる値引き額 }
+        taxYen: { type: integer }
+        totalYen: { type: integer }
+    Order:
+      type: object
+      required: [id, customerId, status, lines, couponCode, totals, createdAt, shippedAt, cancelledAt]
+      properties:
+        id: { type: string }
+        customerId: { type: string }
+        status: { type: string, enum: [placed, shipped, cancelled] }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/OrderLine' }
+        couponCode: { type: string, nullable: true }
+        totals: { $ref: '#/components/schemas/Totals' }
+        createdAt: { type: string, format: date-time }
+        shippedAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+    QuoteLine:
+      type: object
+      required: [sku, quantity, unitPriceYen, lineAmountYen]
+      properties:
+        sku: { type: string }
+        quantity: { type: integer }
+        unitPriceYen: { type: integer }
+        lineAmountYen: { type: integer, description: 単価×数量 }
+    Quote:
+      type: object
+      required: [lines, totals]
+      properties:
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/QuoteLine' }
+        totals: { $ref: '#/components/schemas/Totals' }
+    StockView:
+      type: object
+      required: [sku, warehouses]
+      properties:
+        sku: { type: string }
+        warehouses:
+          type: array
+          items:
+            type: object
+            required: [warehouseId, onHand, allocated, available]
+            properties:
+              warehouseId: { type: string }
+              onHand: { type: integer }
+              allocated: { type: integer }
+              available: { type: integer }
+    ErrorCode:
+      type: string
+      enum:
+        - INVALID_LINES
+        - INVALID_QUANTITY
+        - INVALID_COUPON
+        - PRODUCT_NOT_FOUND
+        - ORDER_NOT_FOUND
+        - ORDER_ALREADY_SHIPPED
+        - ORDER_ALREADY_CANCELLED
+        - ORDER_NOT_FULLY_ALLOCATED
+        - ROUTE_NOT_FOUND
+        - NOT_IMPLEMENTED
+        - INTERNAL_ERROR
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { $ref: '#/components/schemas/ErrorCode' }
+            message: { type: string }

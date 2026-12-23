@@ -54,7 +54,16 @@ const { ticketsDir } = require('../../../lib/ticket-store');
 const { ticketRetryPath } = require('../../../lib/ticket-retry');
 const { zone3HotfixPath } = require('../../../lib/zone3-hotfix');
 const { zoneStatePath } = require('../../../lib/zone-state');
-const { improvementsDir, listImprovementRecords, FILE_RE, VERDICTS, ADOPTING_VERDICTS, APPROVAL_BEFORE_PREFIX } = require('./improvement-records');
+const {
+  improvementsDir,
+  listImprovementRecords,
+  parseEvidenceLevel,
+  FILE_RE,
+  VERDICTS,
+  ADOPTING_VERDICTS,
+  APPROVAL_BEFORE_PREFIX,
+  ENVIRONMENT_KEY,
+} = require('./improvement-records');
 const { UsageError, parseTime, parseCliArgs } = require('./common');
 
 const SCHEMA = 1;
@@ -550,6 +559,9 @@ function collectImprovements(cwd, period) {
   }
   const provisional = kept.filter((r) => r.data['判定'] === '仮採用');
   const adoptedCancelled = adoptedRecords.filter((r) => cancelledIds.has(r.id)).length;
+  // 観測のある記録（根拠の段階がレベル1以上）のうち、検証した環境（モデル・effort・道具の版）を書いたもの。
+  // 書いていない記録は、モデルが替わった後に「どの環境で確かめた改善か」を引けない。
+  const observedRecords = kept.filter((r) => (parseEvidenceLevel(r.data['根拠の段階']) || 0) >= 1);
   return {
     observed: true,
     source,
@@ -562,6 +574,10 @@ function collectImprovements(cwd, period) {
     adoptionRate: decided ? round2(adopted / decided) : null,
     cancellations: byVerdict['取り消し'] || 0,
     priorApprovals: kept.filter((r) => String(r.data['承認'] || '').startsWith(APPROVAL_BEFORE_PREFIX)).length,
+    environment: {
+      observedRecords: observedRecords.length,
+      stated: observedRecords.filter((r) => String(r.data[ENVIRONMENT_KEY] || '').trim() !== '').length,
+    },
     state: {
       // 取り消し率 = 数えた範囲の採用・一部採用のうち、今までに取り消されたものの割合（100% を超えない）。
       adoptedCancelled,
@@ -851,7 +867,10 @@ function renderSummary(s) {
   out.push(
     line('改善記録', s.improvements, (m) => {
       const adoption = m.adoptionRate === null ? '採否の決まった記録なし' : `採用率 ${percent(m.adoptionRate)}（${m.adopted}/${m.decided}）`;
-      return `${m.total} 件（${fmtCounts(m.byVerdict)}）／${adoption}／事前承認の記載 ${m.priorApprovals} 件`;
+      const env = m.environment.observedRecords
+        ? `／検証した環境の記載 ${m.environment.stated}/${m.environment.observedRecords} 件（観測のある記録のうち）`
+        : '';
+      return `${m.total} 件（${fmtCounts(m.byVerdict)}）／${adoption}／事前承認の記載 ${m.priorApprovals} 件${env}`;
     })
   );
   out.push(

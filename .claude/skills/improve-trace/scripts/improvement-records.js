@@ -28,6 +28,10 @@
  *     採用・一部採用・見送り → 確定する・取りやめる元の、仮採用の記録を指す（仮採用を閉じる時だけ）
  *   1つの編集案の結末は、採用・一部採用・見送りのどれか1件で表される。仮採用は途中の状態、取り消しは
  *   採用した変更を外した出来事である（こう決めておかないと、採用率・取り消し率の分母が定まらない）。
+ * - environment（検証した環境）は、検証を流した時のモデル・effort・道具の版を1行で残す項目である。
+ *   モデルや道具が変わると、同じ部品の効き方が変わる。後から「どの環境で確かめた改善か」を引けないと、
+ *   効かなくなった部品と、まだ効いている部品を分けられない。書式は決めない（例:
+ *   `coder: claude-sonnet-5-6（effort は既定）、Claude Code 2.1.x`）。分からない時は空のままにする。
  * - frontmatter は `.claude/lib/frontmatter.js` の1行1項目の形式。値に改行を入れない。
  * - ここでの採否の検査（根拠の段階・承認・取り消し）は入力の検査であって、強制の仕組みではない。
  *   このファイルは PM が編集できる場所にあり、hook・settings.json のような固定の領域ではない。
@@ -55,6 +59,8 @@ const CLOSING_VERDICTS = ['採用', '一部採用', '見送り'];
 const EVIDENCE_LEVELS = [0, 1, 2, 3];
 const APPROVAL_AFTER = '事後報告';
 const APPROVAL_BEFORE_PREFIX = '事前承認';
+/** frontmatter の項目名: 検証を流した時のモデル・effort・道具の版。 */
+const ENVIRONMENT_KEY = '検証した環境';
 
 /** 本文の見出し（入力のキー → 見出し）。この順で書く。 */
 const BODY_SECTIONS = [
@@ -78,7 +84,7 @@ const LINE_FIELDS = [
 /** 入力として受け付ける項目名。これ以外は打ち間違いとして止める（黙って無視しない）。 */
 const INPUT_KEYS = LINE_FIELDS.map(([key]) => key)
   .concat(BODY_SECTIONS.map(([key]) => key))
-  .concat(['evidenceLevel', 'approval', 'related', 'recordedBy', 'recordedAt', 'slug']);
+  .concat(['evidenceLevel', 'environment', 'approval', 'related', 'recordedBy', 'recordedAt', 'slug']);
 
 function improvementsDir(cwd = process.cwd()) {
   return path.join(govDir(cwd), IMPROVEMENTS_DIR_NAME);
@@ -192,6 +198,7 @@ function validateRecord(input, existing) {
     component: oneLine(src.component),
     verdict: oneLine(src.verdict),
     evidenceLevel: parseEvidenceLevel(src.evidenceLevel),
+    environment: oneLine(src.environment),
     approval: oneLine(src.approval),
     related: oneLine(src.related),
     recordedBy: oneLine(src.recordedBy),
@@ -276,6 +283,7 @@ function sameRecord(existing, record) {
   if ((d['輪'] || '') !== record.wheel) return false;
   if ((d['対象の部品'] || '') !== record.component) return false;
   if ((d['根拠の段階'] || '') !== evidenceLabel(record.evidenceLevel)) return false;
+  if ((d[ENVIRONMENT_KEY] || '') !== record.environment) return false;
   if ((d['判定'] || '') !== record.verdict) return false;
   if ((d['承認'] || '') !== record.approval) return false;
   if ((d['関連する改善ID'] || '') !== record.related) return false;
@@ -290,6 +298,7 @@ function renderRecord(id, record, recordedAt) {
     輪: record.wheel,
     対象の部品: record.component,
     根拠の段階: evidenceLabel(record.evidenceLevel),
+    [ENVIRONMENT_KEY]: record.environment,
     判定: record.verdict,
     承認: record.approval,
     関連する改善ID: record.related,
@@ -360,6 +369,7 @@ module.exports = {
   EVIDENCE_LEVELS,
   APPROVAL_AFTER,
   APPROVAL_BEFORE_PREFIX,
+  ENVIRONMENT_KEY,
   BODY_SECTIONS,
   improvementsDir,
   evidenceLabel,

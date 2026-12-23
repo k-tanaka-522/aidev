@@ -14,6 +14,7 @@
  *   4. 検査に通らない時・--dry-run の時・案件のルートでない時は、何も書かない
  *   5. 引数の打ち間違い（--dryrun、空白区切りの --cwd、知らない引数）で、書かずに止まる
  *   6. 既存の記録を書き換えない
+ *   7. 検証した環境（モデル・effort・道具の版）が1行で残る。書かなくても作れ、環境だけが違えば別の記録になる
  *
  * 本物のリポジトリには触らない。OS の一時フォルダに作り、最後に消す。
  *
@@ -297,6 +298,18 @@ function main() {
     });
 
     const jsonPath = path.join(tmp, 'record.json');
+    check('検証した環境は1行で残る。書かなくても作れ、環境だけが違えば別の記録になる', () => {
+      assert.strictEqual(byId(first.id).data[records.ENVIRONMENT_KEY], '');
+      const over = { title: '環境つきの記録', environment: 'coder: claude-sonnet-5-6（effort は既定）、\n  Claude Code 2.1.x' };
+      const a = create(over);
+      assert.strictEqual(a.status, 'created');
+      assert.strictEqual(byId(a.id).data[records.ENVIRONMENT_KEY], 'coder: claude-sonnet-5-6（effort は既定）、 Claude Code 2.1.x');
+      assert.strictEqual(create(over).status, 'duplicate');
+      const b = create(Object.assign({}, over, { environment: 'coder: claude-sonnet-6-0' }));
+      assert.strictEqual(b.status, 'created', 'モデルを替えて確かめ直した記録は、別の記録として残る');
+      assert.notStrictEqual(b.id, a.id);
+    });
+
     check('コマンド: --input の JSON から作れ、個別の引数が JSON に勝つ', () => {
       fs.writeFileSync(jsonPath, '\uFEFF' + JSON.stringify(input({ title: 'コマンドからの記録' })), 'utf-8');
       const before = listTree(dir).length;
@@ -363,6 +376,7 @@ function main() {
       const help = runCli(['--help'], scratch);
       assert.strictEqual(help.status, 0);
       assert.ok(help.stdout.includes('evidenceLevel *'));
+      assert.ok(help.stdout.includes('--environment'));
       assert.deepStrictEqual(listTree(dir), before);
       assert.deepStrictEqual(fs.readdirSync(scratch), []);
     });
