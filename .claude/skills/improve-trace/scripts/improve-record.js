@@ -50,6 +50,7 @@ const FLAG_TO_FIELD = {
   refutation: 'refutation',
   evidence: 'evidence',
   'evidence-level': 'evidenceLevel',
+  environment: 'environment',
   verdict: 'verdict',
   approval: 'approval',
   related: 'related',
@@ -77,6 +78,7 @@ function usage() {
     '  evidence *       / --evidence        証拠の所在（コミット、ゲート記録の連番、課題ID、集計の保存先等）',
     '  evidenceLevel *  / --evidence-level  根拠の段階 0〜3',
     '  verdict *        / --verdict         採用 | 一部採用 | 見送り | 仮採用 | 取り消し',
+    '  environment      / --environment     検証した環境（検証を流した時のモデル・effort・道具の版。1行）',
     '  approval         / --approval        承認。後輪は省くと「事後報告」。前輪は見送り以外「事前承認: 誰が・どこで」が必須',
     '  related          / --related         関連する改善ID。取り消しでは必須（取り消す元の採用・一部採用の記録）。\n' +
       '                                       採用・一部採用・見送りでは、確定する・取りやめる元の仮採用の記録を指す時だけ書く',

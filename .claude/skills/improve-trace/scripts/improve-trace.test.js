@@ -219,7 +219,10 @@ function buildProject(root) {
   imp({ title: 'デプロイ前の確認', verdict: '仮採用', evidenceLevel: 0 }, '2026-11-12T00:00:00.000Z');
   const droppedId = imp({ title: '通知の文面', verdict: '仮採用', evidenceLevel: 0 }, '2026-11-13T00:00:00.000Z');
   const confirmedId = imp({ title: '移行の手順', verdict: '仮採用', evidenceLevel: 0 }, '2026-11-14T00:00:00.000Z');
-  imp({ title: 'ゲートの条件', wheel: '前輪', verdict: '一部採用', evidenceLevel: 2, approval: '事前承認: 持ち主、PR #1' }, '2026-12-02T00:00:00.000Z');
+  imp(
+    { title: 'ゲートの条件', wheel: '前輪', verdict: '一部採用', evidenceLevel: 2, approval: '事前承認: 持ち主、PR #1', environment: 'claude-sonnet-5-6（effort は既定）' },
+    '2026-12-02T00:00:00.000Z'
+  );
   imp({ title: '版の照合の取り消し', verdict: '取り消し', related: adoptedId }, '2026-12-12T00:00:00.000Z');
   imp({ title: '通知の文面（取りやめ）', verdict: '見送り', evidenceLevel: 1, related: droppedId }, '2026-12-13T00:00:00.000Z');
   imp({ title: '移行の手順（確定）', verdict: '採用', evidenceLevel: 1, related: confirmedId }, '2026-12-14T00:00:00.000Z');
@@ -393,6 +396,8 @@ function main() {
         { adopted: m.adopted, decided: m.decided, adoptionRate: m.adoptionRate, cancellations: m.cancellations, priorApprovals: m.priorApprovals },
         { adopted: 3, decided: 5, adoptionRate: 0.6, cancellations: 1, priorApprovals: 1 }
       );
+      // 検証した環境の記載は、観測のある記録（レベル1以上）5件のうち、書いた1件だけを数える
+      assert.deepStrictEqual(m.environment, { observedRecords: 5, stated: 1 });
       // 取り消し率は、採用・一部採用3件のうち取り消された1件（仮採用の取りやめは入らない。100% を超えない）
       assert.deepStrictEqual(m.state, {
         adoptedCancelled: 1,
@@ -497,7 +502,7 @@ function main() {
       for (const expected of [
         'ゲートの判定: 不合格 4 回（うち HOLD に達した 1 回）、合格 2 回、HOLD の解除 1 回／同じ理由の不合格の繰り返し 1 回／最新: GZ0 NG／GZ2 GO、分子/分母 4/4',
         '課題の起票: 6 件（種別: その他 3、レビュー指摘 2、リンク切れ 1）／同じ文言の再起票 1 件／注意: 定義に無い対応状況の語がある: 済 1',
-        '採用率 60%（3/5）／事前承認の記載 1 件',
+        '採用率 60%（3/5）／事前承認の記載 1 件／検証した環境の記載 1/5 件（観測のある記録のうち）',
         '改善記録: 採用 3 件のうち取り消し済み 1 件（取り消し率 33%）／仮採用 3 件のうち確定 1、取りやめ 1、結果待ち 1',
         'コミット: 8 件（fix 3 件 = 38%、revert 1 件）／2026-09-10 〜 2026-12-11、活動日 5 日',
         '課題の対応状況: 未対応・対応中 3、解消済み 1、先送り（defer）1、定義に無い語 1',
